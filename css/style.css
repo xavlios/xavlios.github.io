@@ -7,13 +7,13 @@
 }
 
 :root {
-	--ground: #24263f;
-	--panel: #181a2e;
-	--line: #3d4068;
-	--text: #f4f5ff;
-	--muted: #b9bde0;
-	--accent: #aeb6ff;
-	--blurple: #5865f2;
+	--ground: #020208;
+	--panel: #0b0d26;
+	--line: #23285c;
+	--text: #f5f5fc;
+	--muted: #b3b9dc;
+	--accent: #45b4ff;
+	--magenta: #ec14ee;
 }
 
 * { box-sizing: border-box; margin: 0; }
@@ -30,39 +30,43 @@ body {
 a { color: inherit; }
 :focus-visible { outline: 3px solid var(--accent); outline-offset: 4px; }
 
-h1 {
-	font-size: min(21vw, 17.5rem);
-	font-weight: 800;
-	font-stretch: 125%;
-	line-height: .95;
-	letter-spacing: -.045em;
-	margin-left: -.03em;
-	white-space: nowrap;
-	animation: widen 1s cubic-bezier(.16, 1, .3, 1);
-}
-@keyframes widen { from { font-stretch: 62%; } }
+.bar { display: flex; align-items: center; justify-content: space-between; }
+.bar a { font-weight: 600; text-underline-offset: .3em; }
+.bar a:hover { color: var(--accent); }
+.name { font-size: 1.375rem; font-weight: 700; font-stretch: 110%; }
 
-.intro {
-	display: flex;
-	flex-wrap: wrap;
-	gap: 1.5rem 3rem;
+.hero {
+	display: grid;
+	grid-template-columns: minmax(0, 1fr) minmax(0, 27rem);
+	gap: 2rem 4rem;
 	align-items: center;
-	justify-content: space-between;
-	margin-top: clamp(1.25rem, 3vw, 2.25rem);
+	margin-top: clamp(1.5rem, 3vw, 2.5rem);
 }
-.intro p { flex: 1 1 20rem; max-width: 36rem; font-size: clamp(1.125rem, 1.6vw, 1.3125rem); }
+h1 { max-width: 14em; font-size: clamp(2rem, 4vw, 3.125rem); font-weight: 650; line-height: 1.12; letter-spacing: -.015em; text-wrap: balance; }
+.hero div p { max-width: 34rem; margin: 1.1rem 0 1.75rem; font-size: 1.1875rem; color: var(--muted); }
+
+figure { text-align: center; }
+/* The mask melts the logo's own dark backdrop into the page. */
+figure img { display: block; width: 100%; height: auto; mask-image: radial-gradient(closest-side, #000 90%, transparent); }
+figcaption { margin-top: .5rem; font-size: .9375rem; color: var(--muted); }
+
+@media (max-width: 48rem) {
+	.hero { grid-template-columns: 1fr; }
+	figure img { max-width: 19rem; margin: 0 auto; }
+}
 
 .button {
+	display: inline-block;
 	padding: .8rem 1.4rem;
 	border-radius: .5rem;
-	background: var(--blurple);
-	color: #fff;
+	background: var(--magenta);
+	color: var(--ground);
 	font-weight: 700;
 	text-decoration: none;
 }
 .button:hover { background: var(--text); color: var(--panel); }
 
-main { margin-top: clamp(3rem, 7vw, 5.5rem); min-height: 60vh; }
+main { margin-top: clamp(2.5rem, 5vw, 4rem); min-height: 60vh; }
 h2 { font-size: 1.75rem; font-weight: 700; line-height: 1.2; margin-bottom: 1.5rem; }
 #status:empty { display: none; }
 
@@ -101,5 +105,3 @@ li:has(h3 a:focus-visible) { outline: 3px solid var(--accent); outline-offset: 6
 .site { position: relative; display: inline-block; margin-top: .6rem; font-weight: 700; color: var(--accent); }
 
 footer { margin-top: 5rem; padding-top: 1.5rem; border-top: 1px solid var(--line); color: var(--muted); }
-
-@media (prefers-reduced-motion: reduce) { h1 { animation: none; } }

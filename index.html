@@ -11,7 +11,7 @@
 	<meta property="og:description" content="Game mods, server plugins and apps, all public on GitHub.">
 	<meta property="og:type" content="website">
 	<meta property="og:url" content="https://xavlios.com/">
-	<meta name="theme-color" content="#24263f">
+	<meta name="theme-color" content="#020208">
 	<link rel="canonical" href="https://xavlios.com/">
 	<link rel="icon" href="favicon.svg" type="image/svg+xml">
 	<link rel="preload" href="fonts/archivo.woff2" as="font" type="font/woff2" crossorigin>
@@ -20,15 +20,25 @@
 </head>
 <body>
 	<header>
-		<h1>Xavlios</h1>
-		<div class="intro">
-			<p>I build game mods, server plugins and apps. The code is public, so take a look, try something out, or open an issue if it breaks.</p>
-			<a class="button" href="https://github.com/xavlios" rel="noopener">View my GitHub</a>
+		<div class="bar">
+			<p class="name">Xavlios</p>
+			<a href="https://github.com/xavlios" rel="noopener">GitHub</a>
+		</div>
+		<div class="hero">
+			<div>
+				<h1>Game mods, server plugins and apps</h1>
+				<p>I’m Xavlios. Everything I’ve made public is below, so take a look, try something out, or open an issue if it breaks.</p>
+				<a class="button" href="#projects-heading">See the projects</a>
+			</div>
+			<figure>
+				<img src="img/night-shift.webp" width="880" height="880" alt="The Night Shift logo: a shattered blue and magenta crescent moon over a city skyline">
+				<figcaption>The Night Shift, my Discord server</figcaption>
+			</figure>
 		</div>
 	</header>
 
 	<main>
-		<h2>Projects</h2>
+		<h2 id="projects-heading">Projects</h2>
 		<p id="status" role="status">Loading projects from GitHub.</p>
 		<noscript><p>This list needs JavaScript. You can also <a href="https://github.com/xavlios?tab=repositories">see every project on GitHub</a>.</p></noscript>
 		<ul id="projects"></ul>
