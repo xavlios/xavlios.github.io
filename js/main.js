@@ -1,80 +1,115 @@
-/* =================================
-------------------------------------
-	Game Warrior Template
-	Version: 1.0
- ------------------------------------ 
- ====================================*/
+import { parseReadme } from "./readme.js";
 
+const USER = "xavlios";
+const CACHE_KEY = "projects-v1";
+const CACHE_MS = 10 * 60 * 1000; // GitHub allows 60 anonymous requests an hour per visitor
 
-'use strict';
+const list = document.getElementById("projects");
+const status = document.getElementById("status");
 
+async function load() {
+	const cached = readCache();
+	if (cached) render(cached.projects);
+	if (cached && Date.now() - cached.time < CACHE_MS) return;
 
-$(window).on('load', function() {
-	/*------------------
-		Preloder
-	--------------------*/
-	$(".loader").fadeOut(); 
-	$("#preloder").delay(400).fadeOut("slow");
+	try {
+		const projects = await fetchProjects();
+		render(projects);
+		try { localStorage.setItem(CACHE_KEY, JSON.stringify({ time: Date.now(), projects })); } catch {}
+	} catch {
+		if (!cached) showError();
+	}
+}
 
-});
+function readCache() {
+	try { return JSON.parse(localStorage.getItem(CACHE_KEY)); } catch { return null; }
+}
 
-(function($) {
+async function fetchProjects() {
+	// shortcut: shows the 100 most recently updated repos, add paging if you ever pass that
+	const response = await fetch(`https://api.github.com/users/${USER}/repos?per_page=100&sort=pushed`, { signal: AbortSignal.timeout(10000) });
+	if (!response.ok) throw new Error(`GitHub answered ${response.status}`);
+	const repos = (await response.json())
+		.filter(repo => !repo.fork && repo.name.toLowerCase() !== `${USER}.github.io`);
 
-	/*------------------
-		Navigation
-	--------------------*/
-	$('.nav-switch').on('click', function(event) {
-		$('.main-menu').slideToggle(400);
-		event.preventDefault();
-	});
+	return Promise.all(repos.map(async repo => {
+		const readme = await fetchReadme(repo.name);
+		return {
+			title: readme.title || repo.name.replace(/[-_]+/g, " "),
+			summary: repo.description || readme.summary,
+			image: readme.image,
+			url: repo.html_url,
+			site: /^https?:\/\//.test(repo.homepage || "") ? repo.homepage : "",
+			language: repo.language,
+			updated: repo.pushed_at,
+		};
+	}));
+}
 
+async function fetchReadme(name) {
+	const base = `https://raw.githubusercontent.com/${USER}/${name}/HEAD/`;
+	try {
+		const response = await fetch(base + "README.md", { signal: AbortSignal.timeout(5000) });
+		return response.ok ? parseReadme(await response.text(), base) : {};
+	} catch {
+		return {}; // the project still shows, just without its picture
+	}
+}
 
-	/*------------------
-		Background Set
-	--------------------*/
-	$('.set-bg').each(function() {
-		var bg = $(this).data('setbg');
-		$(this).css('background-image', 'url(' + bg + ')');
-	});
+function render(projects) {
+	list.replaceChildren(...projects.map(projectItem));
+	status.textContent = projects.length ? "" : "No public projects yet.";
+}
 
+function projectItem(project) {
+	const item = element("li");
 
-	/*------------------
-		Hero Slider
-	--------------------*/
-	$('.hero-slider').owlCarousel({
-		loop: true,
-		nav: false,
-		dots: true,
-		mouseDrag: false,
-		animateOut: 'fadeOut',
-    	animateIn: 'fadeIn',
-		items: 1,
-		autoplay: true
-	});
-	var dot = $('.hero-slider .owl-dot');
-	dot.each(function() {
-		var index = $(this).index() + 1;
-		if(index < 10){
-			$(this).html('0').append(index);
-			$(this).append('<span>.</span>');
-		}else{
-			$(this).html(index);
-			$(this).append('<span>.</span>');
-		}
-	});
+	if (project.image) {
+		const cover = element("div", "cover");
+		const image = element("img");
+		image.alt = "";
+		image.onload = () => image.classList.toggle("small", image.naturalWidth < 400);
+		image.onerror = () => { cover.remove(); item.className = "plain"; };
+		image.src = project.image;
+		cover.append(image);
+		item.append(cover);
+	} else {
+		item.className = "plain";
+	}
 
+	const heading = element("h3");
+	const link = element("a", "", project.title);
+	link.href = project.url;
+	link.rel = "noopener";
+	heading.append(link);
+	item.append(heading);
 
-	/*------------------
-		News Ticker
-	--------------------*/
-	$('.news-ticker').marquee({
-	    duration: 10000,
-	    //gap in pixels between the tickers
-	    //gap: 200,
-	    delayBeforeStart: 0,
-	    direction: 'left',
-	    duplicated: true
-	});
+	if (project.summary) item.append(element("p", "summary", project.summary));
 
-})(jQuery);
+	const date = new Date(project.updated).toLocaleDateString("en-US", { year: "numeric", month: "long", day: "numeric" });
+	item.append(element("p", "meta", `${project.language ? project.language + ", updated" : "Updated"} ${date}`));
 
+	if (project.site) {
+		const site = element("a", "site", "Visit site");
+		site.href = project.site;
+		site.rel = "noopener";
+		site.setAttribute("aria-label", `Visit the ${project.title} site`);
+		item.append(site);
+	}
+	return item;
+}
+
+function showError() {
+	const link = element("a", "", "See them on GitHub");
+	link.href = `https://github.com/${USER}?tab=repositories`;
+	status.replaceChildren("The project list couldn’t load from GitHub. ", link, " or refresh in a few minutes.");
+}
+
+function element(tag, className = "", text = "") {
+	const node = document.createElement(tag);
+	if (className) node.className = className;
+	if (text) node.textContent = text;
+	return node;
+}
+
+load();
